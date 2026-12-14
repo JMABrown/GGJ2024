@@ -17,6 +17,9 @@ public class Main : MonoBehaviour
     public float baseDensity = 0.2f;
     public float densityForceScale = 1.0f;
 
+    public MeshFilter MeshFilter;
+    public Transform TestPoint;
+
     public float buttonPushForce = 10f;
 
     private Texture2D _tex;
@@ -59,6 +62,24 @@ public class Main : MonoBehaviour
         raw.texture = _tex;
     }
 
+    Vector3 WorldPointToGridSpace(Vector3 point, MeshFilter quadMesh)
+    {
+        var pointInLocalSpace = MeshFilter.transform.InverseTransformPoint(point);
+        var pointInGridSpace = new Vector3(N*pointInLocalSpace.x + N*0.5f,
+            N*pointInLocalSpace.y + N*0.5f,
+            N*pointInLocalSpace.z);
+        return Vector3.ProjectOnPlane(pointInGridSpace, MeshFilter.mesh.normals[0]);
+    }
+    
+    Vector3 GridPointToWorldSpace(Vector3 point, MeshFilter quadMesh)
+    {
+        var pointInLocalSpace = new Vector3((point.x - N*0.5f)/N,
+            (point.y - N*0.5f)/N,
+            point.z/N);
+        var pointInWorldSpace = MeshFilter.transform.TransformPoint(pointInLocalSpace);
+        return pointInWorldSpace;
+    }
+
     void Update()
     {
         float dt = Time.deltaTime * 10f;
@@ -68,6 +89,8 @@ public class Main : MonoBehaviour
         FluidMath.DensStep(N, ref _dens, ref _dens0, ref _u, ref _v, diff, dt);
         FluidMath.DecayVel(N, ref _u, ref _v, velDecay);
         DrawDensity();
+        
+        Debug.Log("TEST POINT: " + GridPointToWorldSpace(WorldPointToGridSpace(TestPoint.position, MeshFilter), MeshFilter));
 
         foreach (var fluidRigidBody in _fluidRigidBodies)
         {
