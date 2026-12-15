@@ -20,6 +20,11 @@ public class Main : MonoBehaviour
     public MeshFilter MeshFilter;
     public Transform TestPoint;
 
+    public GameObject VirtualObject;
+    public GameObject VisualObject;
+    public MeshFilter VirtualQuad;
+    public MeshFilter VisualQuad;
+
     public float buttonPushForce = 10f;
 
     private Texture2D _tex;
@@ -64,11 +69,11 @@ public class Main : MonoBehaviour
 
     Vector3 WorldPointToGridSpace(Vector3 point, MeshFilter quadMesh)
     {
-        var pointInLocalSpace = MeshFilter.transform.InverseTransformPoint(point);
+        var pointInLocalSpace = quadMesh.transform.InverseTransformPoint(point);
         var pointInGridSpace = new Vector3(N*pointInLocalSpace.x + N*0.5f,
             N*pointInLocalSpace.y + N*0.5f,
             N*pointInLocalSpace.z);
-        return Vector3.ProjectOnPlane(pointInGridSpace, MeshFilter.mesh.normals[0]);
+        return Vector3.ProjectOnPlane(pointInGridSpace, quadMesh.mesh.normals[0]);
     }
     
     Vector3 GridPointToWorldSpace(Vector3 point, MeshFilter quadMesh)
@@ -76,8 +81,15 @@ public class Main : MonoBehaviour
         var pointInLocalSpace = new Vector3((point.x - N*0.5f)/N,
             (point.y - N*0.5f)/N,
             point.z/N);
-        var pointInWorldSpace = MeshFilter.transform.TransformPoint(pointInLocalSpace);
+        var pointInWorldSpace = quadMesh.transform.TransformPoint(pointInLocalSpace);
         return pointInWorldSpace;
+    }
+
+    void DoVirtualObjectTranslation()
+    {
+        var virtualPos = WorldPointToGridSpace(VirtualObject.transform.position, VirtualQuad);
+        var visualPos = GridPointToWorldSpace(virtualPos, VisualQuad);
+        VisualObject.transform.position = visualPos;
     }
 
     void Update()
@@ -88,10 +100,10 @@ public class Main : MonoBehaviour
         FluidMath.VelStep(N, ref _u, ref _v, ref _u0, ref _v0, visc, dt);
         FluidMath.DensStep(N, ref _dens, ref _dens0, ref _u, ref _v, diff, dt);
         FluidMath.DecayVel(N, ref _u, ref _v, velDecay);
-        DrawDensity();
         
-        Debug.Log("TEST POINT: " + GridPointToWorldSpace(WorldPointToGridSpace(TestPoint.position, MeshFilter), MeshFilter));
-
+        DrawDensity();
+        DoVirtualObjectTranslation();
+        
         foreach (var fluidRigidBody in _fluidRigidBodies)
         {
             foreach (var fluidSamplePoint in fluidRigidBody.SamplePoints)
