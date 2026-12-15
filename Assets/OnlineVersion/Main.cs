@@ -6,6 +6,11 @@ using UnityEngine.UI;
 public class Main : MonoBehaviour
 {
     public RawImage raw;
+    public RenderTexture RenderTexture;
+    public MeshRenderer FluidMeshRenderer;
+    public SpriteRenderer FluidSpriteRenderer;
+    public RectTransform FluidSimRect;
+    
     public int N = 64;
     public float diff = 0.0f;
     public float visc = 0.0f;
@@ -65,6 +70,11 @@ public class Main : MonoBehaviour
         _tex = new Texture2D(N, N, TextureFormat.RGB24, false);
         raw.color = Color.white;
         raw.texture = _tex;
+        var newSprite = Sprite.Create(_tex, FluidSimRect.rect, FluidSimRect.pivot);
+        var spriteContainer = new GameObject();
+        spriteContainer.transform.parent = FluidSimRect;
+        var sr = spriteContainer.AddComponent<SpriteRenderer>();
+        sr.sprite = newSprite;
     }
 
     Vector3 WorldPointToGridSpace(Vector3 point, MeshFilter quadMesh)
@@ -109,12 +119,9 @@ public class Main : MonoBehaviour
             foreach (var fluidSamplePoint in fluidRigidBody.SamplePoints)
             {
                 int i, j, k;
-                var screenPos = Camera.main.WorldToScreenPoint(fluidSamplePoint.transform.position);
-                Vector3 pos = raw.transform.InverseTransformPoint(screenPos);
-                var gridPos = new Vector3(pos.x + N * 0.5f, pos.y + N * 0.5f, 0);
-                Debug.Log("x: " + gridPos.x + " y: " + gridPos.y);
-                i = Mathf.CeilToInt(gridPos.x);
-                j = Mathf.CeilToInt(gridPos.y);
+                var fluidSampleGridPos = WorldPointToGridSpace(fluidSamplePoint.position, VirtualQuad);
+                i = Mathf.CeilToInt(fluidSampleGridPos.x);
+                j = Mathf.CeilToInt(fluidSampleGridPos.y);
 
                 if (!(i < 0 || i >= N || j < 0 || j >= N))
                 {
@@ -164,13 +171,13 @@ public class Main : MonoBehaviour
         }
     }
 
-    Vector3 GridToWorldSpace(Vector2 v)
+    /*Vector3 GridToWorldSpace(Vector2 v)
     {
         var vPrime = new Vector3(v.x - N * 0.5f, v.y - N * 0.5f, 1f);
         var local = raw.transform.TransformPoint(vPrime);
         var world = Camera.main.ScreenToWorldPoint(local);
         return world;
-    }
+    }*/
 
     void ClearData()
     {
@@ -210,6 +217,10 @@ public class Main : MonoBehaviour
                 //u[FluidMath.IX(N, s, 1)] = force;
                 v[FluidMath.IX(N, s, 5)] = buttonPushForce;
             }
+
+            d[FluidMath.IX(N, 3, 7)] = source;
+            d[FluidMath.IX(N, 5, 7)] = source;
+            d[FluidMath.IX(N, 7, 7)] = source;
         }
         
         if (Input.GetKeyDown(KeyCode.L))
@@ -219,6 +230,10 @@ public class Main : MonoBehaviour
                 //u[FluidMath.IX(N, s, 1)] = force;
                 v[FluidMath.IX(N, s, 5)] = buttonPushForce;
             }
+            
+            d[FluidMath.IX(N, N - 3, 7)] = source;
+            d[FluidMath.IX(N, N - 5, 7)] = source;
+            d[FluidMath.IX(N, N - 7, 7)] = source;
         }
 
         if (!Input.GetMouseButton(0) && !Input.GetMouseButton(1)) return;
