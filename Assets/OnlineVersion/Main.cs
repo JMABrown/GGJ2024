@@ -100,6 +100,8 @@ public class Main : MonoBehaviour
         var virtualPos = WorldPointToGridSpace(VirtualObject.transform.position, VirtualQuad);
         var visualPos = GridPointToWorldSpace(virtualPos, VisualQuad);
         VisualObject.transform.position = visualPos;
+        
+        VisualObject.transform.rotation = VirtualObject.transform.rotation;
     }
 
     void Update()
