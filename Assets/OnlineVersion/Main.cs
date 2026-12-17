@@ -21,14 +21,8 @@ public class Main : MonoBehaviour
     public float forceScale;
     public float baseDensity = 0.2f;
     public float densityForceScale = 1.0f;
-
-    public MeshFilter MeshFilter;
-    public Transform TestPoint;
-
-    public GameObject VirtualObject;
-    public GameObject VisualObject;
+    
     public MeshFilter VirtualQuad;
-    public MeshFilter VisualQuad;
 
     public float buttonPushForce = 10f;
 
@@ -77,31 +71,27 @@ public class Main : MonoBehaviour
         sr.sprite = newSprite;
     }
 
-    Vector3 WorldPointToGridSpace(Vector3 point, MeshFilter quadMesh)
+    public static Vector3 WorldPointToGridSpace(Vector3 point, MeshFilter quadMesh, int GridSize)
     {
         var pointInLocalSpace = quadMesh.transform.InverseTransformPoint(point);
-        var pointInGridSpace = new Vector3(N*pointInLocalSpace.x + N*0.5f,
-            N*pointInLocalSpace.y + N*0.5f,
-            N*pointInLocalSpace.z);
+        var pointInGridSpace = new Vector3(GridSize*pointInLocalSpace.x + GridSize*0.5f,
+            GridSize*pointInLocalSpace.y + GridSize*0.5f,
+            GridSize*pointInLocalSpace.z);
         return Vector3.ProjectOnPlane(pointInGridSpace, quadMesh.mesh.normals[0]);
     }
     
-    Vector3 GridPointToWorldSpace(Vector3 point, MeshFilter quadMesh)
+    public static Vector3 GridPointToWorldSpace(Vector3 point, MeshFilter quadMesh, int GridSize)
     {
-        var pointInLocalSpace = new Vector3((point.x - N*0.5f)/N,
-            (point.y - N*0.5f)/N,
-            point.z/N);
+        var pointInLocalSpace = new Vector3((point.x - GridSize*0.5f)/GridSize,
+            (point.y - GridSize*0.5f)/GridSize,
+            point.z/GridSize);
         var pointInWorldSpace = quadMesh.transform.TransformPoint(pointInLocalSpace);
         return pointInWorldSpace;
     }
 
-    void DoVirtualObjectTranslation()
+    public static int GetGridSize()
     {
-        var virtualPos = WorldPointToGridSpace(VirtualObject.transform.position, VirtualQuad);
-        var visualPos = GridPointToWorldSpace(virtualPos, VisualQuad);
-        VisualObject.transform.position = visualPos;
-        
-        VisualObject.transform.rotation = VirtualObject.transform.rotation;
+        return _instance.N;
     }
 
     void Update()
@@ -114,14 +104,13 @@ public class Main : MonoBehaviour
         FluidMath.DecayVel(N, ref _u, ref _v, velDecay);
         
         DrawDensity();
-        DoVirtualObjectTranslation();
         
         foreach (var fluidRigidBody in _fluidRigidBodies)
         {
             foreach (var fluidSamplePoint in fluidRigidBody.SamplePoints)
             {
                 int i, j, k;
-                var fluidSampleGridPos = WorldPointToGridSpace(fluidSamplePoint.position, VirtualQuad);
+                var fluidSampleGridPos = WorldPointToGridSpace(fluidSamplePoint.position, VirtualQuad, N);
                 i = Mathf.CeilToInt(fluidSampleGridPos.x);
                 j = Mathf.CeilToInt(fluidSampleGridPos.y);
 
