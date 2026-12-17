@@ -1,14 +1,12 @@
 using System;
 using System.Collections.Generic;
+using DG.Tweening;
 using UnityEngine;
 using UnityEngine.UI;
 
 public class Main : MonoBehaviour
 {
     public RawImage raw;
-    public RenderTexture RenderTexture;
-    public MeshRenderer FluidMeshRenderer;
-    public SpriteRenderer FluidSpriteRenderer;
     public RectTransform FluidSimRect;
     
     public int N = 64;
@@ -25,6 +23,24 @@ public class Main : MonoBehaviour
     public MeshFilter VirtualQuad;
 
     public float buttonPushForce = 10f;
+
+    public GameObject ToyRoot;
+    public GameObject ToyLButtonRoot;
+    public GameObject ToyRButtonRoot;
+    public float shakeDur;
+    public float shakeStr;
+    public int shakeVbr;
+    public bool shakeFade;
+
+    public float ButtonDur;
+    public int ButtonVibr;
+    public float ButtonElast;
+    public Vector3 ButtonPunch;
+    
+    public float ButtonScaleDur;
+    public int ButtonScaleVibr;
+    public float ButtonScaleElast;
+    public Vector3 ButtonScalePunch;
 
     private Texture2D _tex;
     private Color[] _colors;
@@ -212,6 +228,13 @@ public class Main : MonoBehaviour
             d[FluidMath.IX(N, 3, 7)] = source;
             d[FluidMath.IX(N, 5, 7)] = source;
             d[FluidMath.IX(N, 7, 7)] = source;
+
+            ToyRoot.transform.DOKill(true);
+            ToyRoot.transform.DOShakeRotation(shakeDur, shakeStr, shakeVbr, fadeOut:shakeFade);
+
+            ToyLButtonRoot.transform.DOKill(true);
+            ToyLButtonRoot.transform.DOPunchPosition(ButtonPunch, ButtonDur, ButtonVibr, ButtonElast);
+            ToyLButtonRoot.transform.DOPunchScale(ButtonScalePunch, ButtonScaleDur, ButtonScaleVibr, ButtonScaleElast);
         }
         
         if (Input.GetKeyDown(KeyCode.L))
@@ -225,6 +248,13 @@ public class Main : MonoBehaviour
             d[FluidMath.IX(N, N - 3, 7)] = source;
             d[FluidMath.IX(N, N - 5, 7)] = source;
             d[FluidMath.IX(N, N - 7, 7)] = source;
+            
+            ToyRoot.transform.DOKill(true);
+            ToyRoot.transform.DOShakeRotation(shakeDur, shakeStr, shakeVbr, fadeOut:shakeFade);
+            
+            ToyRButtonRoot.transform.DOKill(true);
+            ToyRButtonRoot.transform.DOPunchPosition(ButtonPunch, ButtonDur, ButtonVibr, ButtonElast);
+            ToyRButtonRoot.transform.DOPunchScale(ButtonScalePunch, ButtonScaleDur, ButtonScaleVibr, ButtonScaleElast);
         }
 
         if (!Input.GetMouseButton(0) && !Input.GetMouseButton(1)) return;
