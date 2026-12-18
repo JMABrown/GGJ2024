@@ -53,6 +53,8 @@ public class Main : MonoBehaviour
 
     private void Awake()
     {
+        Application.targetFrameRate = 60;
+        
         _instance = this;
     }
 
