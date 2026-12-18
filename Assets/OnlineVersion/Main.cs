@@ -217,7 +217,7 @@ public class Main : MonoBehaviour
 
         if (Input.GetKeyDown("c")) ClearData();
         
-        if (Input.GetKeyDown(KeyCode.J))
+        if (Input.GetKeyDown(KeyCode.A) || Input.GetKeyDown(KeyCode.LeftArrow))
         {
             for (int s = 0; s < 10; s++)
             {
@@ -237,7 +237,7 @@ public class Main : MonoBehaviour
             ToyLButtonRoot.transform.DOPunchScale(ButtonScalePunch, ButtonScaleDur, ButtonScaleVibr, ButtonScaleElast);
         }
         
-        if (Input.GetKeyDown(KeyCode.L))
+        if (Input.GetKeyDown(KeyCode.D) || Input.GetKeyDown(KeyCode.RightArrow))
         {
             for (int s = N - 10; s < N; s++)
             {
@@ -256,40 +256,6 @@ public class Main : MonoBehaviour
             ToyRButtonRoot.transform.DOPunchPosition(ButtonPunch, ButtonDur, ButtonVibr, ButtonElast);
             ToyRButtonRoot.transform.DOPunchScale(ButtonScalePunch, ButtonScaleDur, ButtonScaleVibr, ButtonScaleElast);
         }
-
-        if (!Input.GetMouseButton(0) && !Input.GetMouseButton(1)) return;
-
-        Vector3 pos = raw.transform.InverseTransformPoint(Input.mousePosition);
-        i = Mathf.CeilToInt(pos.x + N * 0.5f);
-        j = Mathf.CeilToInt(pos.y + N * 0.5f);
-
-        if (i < 0 || i >= N || j < 0 || j >= N) return;
-        
-        k = FluidMath.IX(N, i, j);
-
-        // LEFT mouse click to push
-        
-        if (Input.GetMouseButton(0))
-        {
-            // Start of drag
-            if (Input.GetMouseButtonDown(0))
-            {
-                _pos0 = pos;
-                return;
-            }
-
-            u[k] = force * (pos.x - _pos0.x);
-            v[k] = force * (pos.y - _pos0.y);
-        }
-
-        // RIGHT mouse click to place density
-        if (Input.GetMouseButton(1))
-        {
-            d[k] = source;
-        }
-
-        // Reset start of drag
-        _pos0 = pos;
     }
 
     void DrawDensity()
