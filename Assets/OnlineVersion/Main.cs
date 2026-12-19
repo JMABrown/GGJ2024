@@ -15,7 +15,9 @@ public class Main : MonoBehaviour
     public float force = 5.0f;
     public float source = 100.0f;
     public float velDecay = 1.0f;
-    
+    public float densDecay = 1.0f;
+
+    public int pusherWidth = 10;
     public float forceScale;
     public float baseDensity = 0.2f;
     public float densityForceScale = 1.0f;
@@ -53,7 +55,8 @@ public class Main : MonoBehaviour
 
     private void Awake()
     {
-        Application.targetFrameRate = 60;
+        Application.targetFrameRate = 30;
+        QualitySettings.vSyncCount = 0;
         
         _instance = this;
     }
@@ -74,9 +77,6 @@ public class Main : MonoBehaviour
 
     void Start()
     {
-        if ((N & (N - 1)) != 0) Debug.LogError("定数Nは2の累乗にしてください");
-        if (!raw) Debug.LogError("RawImageを指定してください");
-
         ClearData();
         
         _tex = new Texture2D(N, N, TextureFormat.RGB24, false);
@@ -119,7 +119,8 @@ public class Main : MonoBehaviour
         GetFromUI(_dens0, _u0, _v0);
         FluidMath.VelStep(N, ref _u, ref _v, ref _u0, ref _v0, visc, dt);
         FluidMath.DensStep(N, ref _dens, ref _dens0, ref _u, ref _v, diff, dt);
-        FluidMath.DecayVel(N, ref _u, ref _v, velDecay);
+        FluidMath.DecayVel(N, ref _u, ref _v, velDecay, dt);
+        FluidMath.DecayDens(N, ref _dens, velDecay, dt);
         
         DrawDensity();
         
@@ -144,7 +145,7 @@ public class Main : MonoBehaviour
                     //fluidRigidBody.Rigidbody2D.AddForce(
                       //  new Vector2(_u[k] * densityForce * forceScale, _v[k] * densityForce * forceScale),
                       //  ForceMode2D.Force);
-                    fluidRigidBody.Rigidbody2D.AddForceAtPosition(new Vector2(_u[k] * densityForce * forceScale, _v[k] * densityForce * forceScale),
+                    fluidRigidBody.Rigidbody2D.AddForceAtPosition(new Vector2(_u[k] * densityForce * forceScale * dt, _v[k] * densityForce * forceScale * dt),
                         fluidSamplePoint.transform.localPosition,
                         ForceMode2D.Force);
                 }
@@ -221,15 +222,18 @@ public class Main : MonoBehaviour
         
         if (Input.GetKeyDown(KeyCode.A) || Input.GetKeyDown(KeyCode.LeftArrow))
         {
-            for (int s = 0; s < 10; s++)
+            for (int s = 0; s < pusherWidth; s++)
             {
-                //u[FluidMath.IX(N, s, 1)] = force;
-                v[FluidMath.IX(N, s, 5)] = buttonPushForce;
+                v[FluidMath.IX(N, s, 4)] = buttonPushForce;
             }
 
-            d[FluidMath.IX(N, 3, 7)] = source;
-            d[FluidMath.IX(N, 5, 7)] = source;
-            d[FluidMath.IX(N, 7, 7)] = source;
+            for (int s = 0; s < pusherWidth; s++)
+            {
+                if (s % 2 == 1)
+                {
+                    d[FluidMath.IX(N, s, 7)] = source;
+                }
+            }
 
             ToyRoot.transform.DOKill(true);
             ToyRoot.transform.DOShakeRotation(shakeDur, shakeStr, shakeVbr, fadeOut:shakeFade);
@@ -241,15 +245,23 @@ public class Main : MonoBehaviour
         
         if (Input.GetKeyDown(KeyCode.D) || Input.GetKeyDown(KeyCode.RightArrow))
         {
-            for (int s = N - 10; s < N; s++)
+            for (int s = N - pusherWidth; s < N; s++)
             {
-                //u[FluidMath.IX(N, s, 1)] = force;
-                v[FluidMath.IX(N, s, 5)] = buttonPushForce;
+                v[FluidMath.IX(N, s, 4)] = buttonPushForce;
+            }
+            
+            for (int s = N - pusherWidth; s < N; s++)
+            {
+                if (s % 2 == 1)
+                {
+                    d[FluidMath.IX(N, s, 7)] = source;
+                }
             }
             
             d[FluidMath.IX(N, N - 3, 7)] = source;
             d[FluidMath.IX(N, N - 5, 7)] = source;
             d[FluidMath.IX(N, N - 7, 7)] = source;
+            d[FluidMath.IX(N, N - 9, 7)] = source;
             
             ToyRoot.transform.DOKill(true);
             ToyRoot.transform.DOShakeRotation(shakeDur, shakeStr, shakeVbr, fadeOut:shakeFade);

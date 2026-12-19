@@ -1,3 +1,5 @@
+using UnityEngine;
+
 public static class FluidMath
 {
     public static void VelStep(int N, ref float[] u, ref float[] v, ref float[] u0, ref float[] v0, float visc, float dt)
@@ -16,13 +18,22 @@ public static class FluidMath
         Project(N, ref u, ref v, ref u0, ref v0);
     }
 
-    public static void DecayVel(int N, ref float[] u, ref float[] v, float decay)
+    public static void DecayVel(int N, ref float[] u, ref float[] v, float decay, float dt)
     {
         int size = (N + 2) * (N + 2);
         for (int i = 0; i < size; i++)
         {
-            u[i] *= decay;
-            v[i] *= decay;
+            u[i] *= Mathf.Pow(decay, dt);
+            v[i] *= Mathf.Pow(decay, dt);
+        }
+    }
+    
+    public static void DecayDens(int N, ref float[] dens, float decay, float dt)
+    {
+        int size = (N + 2) * (N + 2);
+        for (int i = 0; i < size; i++)
+        {
+            dens[i] *= Mathf.Pow(decay, dt);
         }
     }
 
